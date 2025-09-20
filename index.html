@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MUJEESS SUPERMARKET</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            font-family: 'Montserrat', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.09);
+            padding: 30px 40px;
+        }
+        h1 {
+            text-align: center;
+            color: #ec1840;
+            font-size: 2.7em;
+            margin-bottom: 14px;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 8px #ffc6c6;
+        }
+        .goods-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px 38px;
+            margin-bottom: 35px;
+        }
+        .good {
+            display: flex;
+            align-items: center;
+            background: #f7f7f7;
+            border-radius: 9px;
+            padding: 12px 16px;
+            transition: box-shadow 0.23s;
+            box-shadow: 0 2px 10px rgba(236,24,64,0.05);
+        }
+        .good:hover {
+            box-shadow: 0 6px 20px rgba(236,24,64,0.13);
+            background: #ffe5ec;
+        }
+        .good input[type="checkbox"] {
+            margin-right: 16px;
+            accent-color: #ec1840;
+            transform: scale(1.3);
+        }
+        .good-name {
+            flex: 1;
+            font-size: 1.14em;
+            color: #313131;
+        }
+        .good-price {
+            font-weight: bold;
+            color: #15b371;
+            margin-left: 12px;
+            font-size: 1.08em;
+        }
+        .selected-list {
+            background: #f0fff0;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 32px;
+            box-shadow: 0 2px 16px rgba(21,179,113,0.04);
+        }
+        .selected-list h2 {
+            margin-top: 0;
+            font-size: 1.2em;
+            color: #15b371;
+        }
+        .selected-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            font-size: 1.08em;
+        }
+        .total {
+            font-size: 1.25em;
+            font-weight: bold;
+            color: #ec1840;
+            text-align: right;
+            margin-top: 10px;
+        }
+        @media (max-width: 700px) {
+            .container { padding: 14px 5vw; }
+            .goods-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MUJEESS SUPERMARKET</h1>
+        <div class="goods-list" id="goods-list">
+            <!-- Goods will be inserted here by JS -->
+        </div>
+        <div class="selected-list" id="selected-list" style="display:none;">
+            <h2>Selected Items:</h2>
+            <div id="selected-items"></div>
+            <div class="total" id="total-price"></div>
+        </div>
+    </div>
+    <script>
+        // List of 50 goods and their prices (in Naira)
+        const goods = [
+            { name: "Rice (10kg)", price: 9000 },
+            { name: "Spaghetti", price: 600 },
+            { name: "Vegetable Oil (2L)", price: 3500 },
+            { name: "Palm Oil (2L)", price: 2800 },
+            { name: "Tomato Paste", price: 350 },
+            { name: "Sardines", price: 450 },
+            { name: "Beans (5kg)", price: 3800 },
+            { name: "Yam (1 tuber)", price: 1200 },
+            { name: "Sugar (1kg)", price: 800 },
+            { name: "Salt (500g)", price: 250 },
+            { name: "Indomie (Pack)", price: 230 },
+            { name: "Chicken (Whole)", price: 4500 },
+            { name: "Eggs (1 crate)", price: 1800 },
+            { name: "Bread (Large)", price: 1200 },
+            { name: "Milk (Tin)", price: 900 },
+            { name: "Milo (Tin)", price: 1100 },
+            { name: "Cornflakes", price: 1200 },
+            { name: "Golden Morn", price: 1000 },
+            { name: "Groundnut (1kg)", price: 1200 },
+            { name: "Bournvita", price: 1100 },
+            { name: "Gala Sausage", price: 130 },
+            { name: "Apple (1)", price: 250 },
+            { name: "Banana (1 Bunch)", price: 800 },
+            { name: "Orange (1)", price: 150 },
+            { name: "Mango (1)", price: 200 },
+            { name: "Pepsi (50cl)", price: 250 },
+            { name: "CocaCola (50cl)", price: 250 },
+            { name: "Fanta (50cl)", price: 250 },
+            { name: "Bottled Water", price: 200 },
+            { name: "Detergent", price: 650 },
+            { name: "Toothpaste", price: 700 },
+            { name: "Toothbrush", price: 350 },
+            { name: "Bathing Soap", price: 400 },
+            { name: "Body Cream", price: 950 },
+            { name: "Shampoo", price: 1200 },
+            { name: "Toilet Paper (Pack)", price: 800 },
+            { name: "Tissue Paper", price: 250 },
+            { name: "Bag of Pure Water", price: 350 },
+            { name: "Onion (1kg)", price: 700 },
+            { name: "Pepper (1kg)", price: 800 },
+            { name: "Carrot (1kg)", price: 850 },
+            { name: "Green Peas (1kg)", price: 950 },
+            { name: "Potato (1kg)", price: 750 },
+            { name: "Cucumber (1)", price: 220 },
+            { name: "Chicken Franks (Pack)", price: 900 },
+            { name: "Frozen Fish (1kg)", price: 2300 },
+            { name: "Omo Detergent", price: 1000 },
+            { name: "Matches (Pack)", price: 200 },
+            { name: "Biscuit (Pack)", price: 300 }
+        ];
+
+        const goodsListDiv = document.getElementById('goods-list');
+        const selectedListDiv = document.getElementById('selected-list');
+        const selectedItemsDiv = document.getElementById('selected-items');
+        const totalPriceDiv = document.getElementById('total-price');
+
+        // Render goods as checkboxes
+        goods.forEach((good, idx) => {
+            const goodDiv = document.createElement('div');
+            goodDiv.className = 'good';
+
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.id = 'good-' + idx;
+            input.value = idx;
+
+            input.addEventListener('change', updateSelected);
+
+            const label = document.createElement('label');
+            label.htmlFor = input.id;
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'good-name';
+            nameSpan.textContent = good.name;
+
+            const priceSpan = document.createElement('span');
+            priceSpan.className = 'good-price';
+            priceSpan.textContent = `₦${good.price.toLocaleString()}`;
+
+            label.appendChild(nameSpan);
+            label.appendChild(priceSpan);
+
+            goodDiv.appendChild(input);
+            goodDiv.appendChild(label);
+
+            goodsListDiv.appendChild(goodDiv);
+        });
+
+        function updateSelected() {
+            const checked = Array.from(document.querySelectorAll('.good input:checked'));
+            if (checked.length === 0) {
+                selectedListDiv.style.display = 'none';
+                return;
+            }
+            selectedListDiv.style.display = 'block';
+            selectedItemsDiv.innerHTML = '';
+            let total = 0;
+            checked.forEach(input => {
+                const good = goods[input.value];
+                total += good.price;
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'selected-item';
+                itemDiv.innerHTML = `<span>${good.name}</span><span>₦${good.price.toLocaleString()}</span>`;
+                selectedItemsDiv.appendChild(itemDiv);
+            });
+            totalPriceDiv.textContent = `Total: ₦${total.toLocaleString()}`;
+        }
+    </script>
+</body>
+</html>
